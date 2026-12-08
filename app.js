@@ -924,6 +924,7 @@
         servicesBg.style.transform = 'translate3d(0,' + shiftY.toFixed(2) + 'px,0)';
       }
 
+
       lastY = targetY;
 
       // Keep animating until close to target (smooth catch-up)
