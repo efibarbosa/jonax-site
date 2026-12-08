@@ -1990,3 +1990,7 @@ body.is-scrolling .services-glow {
     height: 26px;
   }
 }
+
+.appointments-summary-actions .btn {
+  min-height: 44px;
+}

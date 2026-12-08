@@ -392,6 +392,7 @@
     }
   }
 
+
   function renderAppointments() {
     var list = document.getElementById('appointmentsList');
     var filterPhone = document.getElementById('filterPhone');
@@ -576,7 +577,7 @@
       '',
       '*Serviço:* ' + appointment.serviceName,
       '*Data:* ' + formatDateShort(appointment.date) + ' (' + formatDateLongWithWeekday(appointment.date) + ')',
-      '*horário:* ' + appointment.time,
+      '*Horário:* ' + appointment.time,
       '*Nome:* ' + appointment.name,
       '*Telefone:* ' + appointment.phone,
       '*Valor:* ' + formatPrice(appointment.price)
@@ -588,6 +589,23 @@
     return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
   }
 
+  function buildCancelWhatsAppLink(appointment) {
+    var lines = [
+      'Olá! Gostaria de avisar o cancelamento de um agendamento:',
+      '',
+      '*Serviço:* ' + appointment.serviceName,
+      '*Data:* ' + formatDateShort(appointment.date) + ' (' + formatDateLongWithWeekday(appointment.date) + ')',
+      '*Horário:* ' + appointment.time,
+      '*Nome:* ' + appointment.name,
+      '*Telefone:* ' + appointment.phone,
+      '*Valor:* ' + formatPrice(appointment.price)
+    ];
+    if (appointment.notes) {
+      lines.push('*Observação:* ' + appointment.notes);
+    }
+    var text = lines.join('\n');
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+  }
   function handleSubmit(e) {
     e.preventDefault();
     clearErrors();
@@ -694,11 +712,15 @@
     var msg = 'Cancelar o agendamento de ' + appt.serviceName + ' em ' + formatDateShort(appt.date) + ' às ' + appt.time + '?';
     if (!window.confirm(msg)) return;
 
+    var canceledAppt = JSON.parse(JSON.stringify(appt));
     appointments = appointments.filter(function (a) { return a.id !== id; });
     saveAppointments();
     renderAppointments();
     renderTimeSlots();
     updateSummary();
+
+    var url = buildCancelWhatsAppLink(canceledAppt);
+    window.open(url, '_blank', 'noopener');
   }
   // --------------------------------------------------
   // EVENTS
@@ -811,6 +833,7 @@
         cancelAppointment(btn.getAttribute('data-cancel-id'));
       });
     }
+
 
     // Modal
     var modalClose = document.getElementById('modalClose');
