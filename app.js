@@ -14,8 +14,8 @@
   var SERVICES = [
     {
       id: 'corte',
-      name: 'Corte',
-      description: 'Corte clássico ou moderno, com acabamento caprichado e finalização.',
+      name: 'Corte Degradê',
+      description: 'Corte degradê ou moderno, com acabamento caprichado e finalização.',
       duration: 30,
       price: 30,
       icon: 'scissors'
@@ -838,9 +838,12 @@
   }
 
   function scrollToBooking() {
-    var target = document.getElementById('agendar');
+    var target = document.getElementById('bookingForm') || document.getElementById('agendar');
     if (!target) return;
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var header = document.querySelector('.site-header');
+    var offset = (header ? header.offsetHeight : 80) + 16;
+    var top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     // Focus the date or service after scroll settles a bit
     window.setTimeout(function () {
       var serviceSelect = document.getElementById('serviceSelect');
