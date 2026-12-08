@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="navalhete.png" type="image/png">
+  <link rel="apple-touch-icon" href="navalhete.png">
 </head>
 <body>
   <!-- Header -->
@@ -23,7 +25,7 @@
       <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
         <span></span><span></span><span></span>
       </button>
-      <nav class="main-nav" id="mainNav" aria-label="Navega��o principal">
+      <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
         <a href="#servicos">Serviços</a>
         <a href="#agendar">Agendar</a>
         <a href="#meus-agendamentos" id="navMeusAgendamentos">Meus horários</a>
@@ -35,8 +37,16 @@
   <!-- Hero -->
   <section class="hero" id="inicio">
     <div class="hero-bg" aria-hidden="true">
+      <span class="hero-glow hero-glow-1"></span>
+      <span class="hero-glow hero-glow-2"></span>
+      <span class="hero-ring hero-ring-1"></span>
+      <span class="hero-ring hero-ring-2"></span>
       <div class="hero-stripe hero-stripe-1"></div>
       <div class="hero-stripe hero-stripe-2"></div>
+      <div class="hero-stripe hero-stripe-3"></div>
+      <span class="hero-spark hero-spark-1"></span>
+      <span class="hero-spark hero-spark-2"></span>
+      <span class="hero-spark hero-spark-3"></span>
     </div>
     <div class="container hero-inner">
       <p class="eyebrow hero-eyebrow">
@@ -91,7 +101,7 @@
       <div class="booking-intro">
         <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Agendamento</p>
         <h2 class="section-title">Reserve seu <span class="title-accent">horário.</span></h2>
-        <p class="section-lead">Preencha os dados abaixo e confirme. Você recebe a confirmar na tela na hora.</p>
+        <p class="section-lead">Preencha os dados abaixo e confirme. Você recebe a confirmação na tela na hora.</p>
 
         <div class="booking-perks">
           <div class="perk">
@@ -151,7 +161,7 @@
               <p class="field-error" id="err-date" role="status" aria-live="polite"></p>
             </div>
             <div class="form-group">
-              <label class="form-label" for="timeSelect">horário <span class="req">*</span></label>
+              <label class="form-label" for="timeSelect">Horário <span class="req">*</span></label>
               <div class="select-wrap">
                 <select id="timeSelect" class="form-input" required>
                   <option value="">Selecione a data primeiro</option>
@@ -175,7 +185,7 @@
 
           <div class="form-group">
             <label class="form-label" for="notesInput">Observação <span class="optional">(opcional)</span></label>
-            <textarea id="notesInput" class="form-input form-textarea" placeholder="Algum detalhe? Ex: degrad�, barba desenhada..." rows="3" maxlength="200"></textarea>
+            <textarea id="notesInput" class="form-input form-textarea" placeholder="Algum detalhe? Ex: degradê, barba desenhada..." rows="3" maxlength="200"></textarea>
           </div>
 
           <div class="booking-summary" id="bookingSummary" aria-live="polite">
@@ -247,7 +257,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </span>
             <div>
-              <p class="contact-label">horário de funcionamento</p>
+              <p class="contact-label">Horário de funcionamento</p>
               <p class="contact-value">Segunda a sábado, 09h às 19h<br><span class="muted">Domingo fechado</span></p>
             </div>
           </li>
@@ -310,7 +320,7 @@
       </div>
       <p class="modal-eyebrow">Agendamento confirmado</p>
       <h3 class="modal-title" id="confirmModalTitle">Tudo certo, <span id="modalClientName" class="title-accent">cliente</span>!</h3>
-      <p class="modal-lead">Seu horário foi reservado. Toque no bot�o abaixo para enviar a confirmar no WhatsApp.</p>
+      <p class="modal-lead">Seu horário foi reservado. Toque no botão abaixo para enviar a confirmação no WhatsApp.</p>
       <div class="modal-details">
         <div class="modal-detail-row">
           <span class="modal-detail-label">Serviço</span>

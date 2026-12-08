@@ -15,7 +15,7 @@
     {
       id: 'corte',
       name: 'Corte',
-      description: 'Corte clÃ¡ssico ou moderno, com acabamento caprichado e finalizaÃ§Ã£o.',
+      description: 'Corte clássico ou moderno, com acabamento caprichado e finalização.',
       duration: 30,
       price: 30,
       icon: 'scissors'
@@ -23,7 +23,7 @@
     {
       id: 'barba',
       name: 'Barba',
-      description: 'Aparar, desenhar e hidratar. Toalha quente e acabamento impecÃ¡vel.',
+      description: 'Aparar, desenhar e hidratar. Toalha quente e acabamento impecável.',
       duration: 30,
       price: 20,
       icon: 'beard'
@@ -31,7 +31,7 @@
     {
       id: 'combo',
       name: 'Corte + Barba',
-      description: 'O pacote completo: corte e barba com todo o cuidado que vocÃª merece.',
+      description: 'O pacote completo: corte e barba com todo o cuidado que você merece.',
       duration: 60,
       price: 45,
       icon: 'combo'
@@ -47,7 +47,7 @@
     {
       id: 'corte-pigmentado',
       name: 'Corte + Pigmentado',
-      description: 'Corte com pigmentaÃ§Ã£o para realÃ§ar o contorno e dar mais definiÃ§Ã£o ao visual.',
+      description: 'Corte com pigmentação para realçar o contorno e dar mais definição ao visual.',
       duration: 45,
       price: 45,
       icon: 'drop'
@@ -59,8 +59,8 @@
   var SLOT_MINUTES = 30;
 
   var MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  var MONTHS_LONG = ['janeiro', 'fevereiro', 'marÃ§o', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  var WEEKDAYS = ['domingo', 'segunda-feira', 'terÃ§a-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sÃ¡bado'];
+  var MONTHS_LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
   // --------------------------------------------------
   // STATE
@@ -301,10 +301,10 @@
   function populateServiceSelect() {
     var select = document.getElementById('serviceSelect');
     if (!select) return;
-    var html = '<option value="">Selecione um serviÃ§o</option>';
+    var html = '<option value="">Selecione um serviço</option>';
     for (var i = 0; i < SERVICES.length; i++) {
       var s = SERVICES[i];
-      html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' �€” ' + formatPrice(s.price) + ' (' + s.duration + ' min)</option>';
+      html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' — ' + formatPrice(s.price) + ' (' + s.duration + ' min)</option>';
     }
     select.innerHTML = html;
   }
@@ -326,18 +326,18 @@
     }
 
     if (isSunday(isoDate)) {
-      timeSelect.innerHTML = '<option value="">Domingo fechado �€” escolha outro dia</option>';
+      timeSelect.innerHTML = '<option value="">Domingo fechado — escolha outro dia</option>';
       return;
     }
 
     if (isPastDate(isoDate)) {
-      timeSelect.innerHTML = '<option value="">Data passada �€” escolha outra data</option>';
+      timeSelect.innerHTML = '<option value="">Data passada — escolha outra data</option>';
       return;
     }
 
     var slots = generateSlots();
     var availableCount = 0;
-    var html = '<option value="">Selecione um horÃ¡rio</option>';
+    var html = '<option value="">Selecione um horário</option>';
 
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
@@ -347,12 +347,12 @@
         var selected = slot === previousValue ? ' selected' : '';
         html += '<option value="' + slot + '"' + selected + '>' + slot + '</option>';
       } else {
-        html += '<option value="' + slot + '" disabled>' + slot + ' �€” indisponÃ­vel</option>';
+        html += '<option value="' + slot + '" disabled>' + slot + ' — indisponível</option>';
       }
     }
 
     if (availableCount === 0) {
-      html = '<option value="">Nenhum horÃ¡rio disponÃ­vel neste dia</option>';
+      html = '<option value="">Nenhum horário disponível neste dia</option>';
     }
 
     timeSelect.innerHTML = html;
@@ -376,19 +376,19 @@
     var timeVal = timeSelect ? timeSelect.value : '';
 
     if (summaryService) {
-      summaryService.textContent = service ? service.name + ' (' + service.duration + ' min)' : '�€”';
+      summaryService.textContent = service ? service.name + ' (' + service.duration + ' min)' : ',—';
     }
     if (summaryDateTime) {
       if (dateVal && timeVal) {
-        summaryDateTime.textContent = formatDateShort(dateVal) + ' Ã s ' + timeVal;
+        summaryDateTime.textContent = formatDateShort(dateVal) + ' às ' + timeVal;
       } else if (dateVal) {
-        summaryDateTime.textContent = formatDateShort(dateVal) + ' (escolha o horÃ¡rio)';
+        summaryDateTime.textContent = formatDateShort(dateVal) + ' (escolha o horário)';
       } else {
-        summaryDateTime.textContent = '�€”';
+        summaryDateTime.textContent = ',—';
       }
     }
     if (summaryPrice) {
-      summaryPrice.textContent = service ? formatPrice(service.price) : '�€”';
+      summaryPrice.textContent = service ? formatPrice(service.price) : ',—';
     }
   }
 
@@ -429,8 +429,8 @@
     if (items.length === 0) {
       var emptyMsg = filterDigits.length >= 4
         ? 'Nenhum agendamento encontrado para este telefone.'
-        : 'VocÃª ainda nÃ£o tem horÃ¡rios agendados. <a href="#agendar">Agende agora</a>.';
-      var emptyTitle = filterDigits.length >= 4 ? 'Nada encontrado' : 'Nenhum horÃ¡rio marcado';
+        : 'Você ainda não tem horários agendados. <a href="#agendar">Agende agora</a>.';
+      var emptyTitle = filterDigits.length >= 4 ? 'Nada encontrado' : 'Nenhum horário marcado';
       list.innerHTML = '<div class="empty-state">' +
         '<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>' +
         '<p class="empty-title">' + emptyTitle + '</p>' +
@@ -446,7 +446,7 @@
       var day = d ? d.getDate() : '';
       var month = d ? MONTHS_SHORT[d.getMonth()] : '';
       var service = getServiceById(a.serviceId);
-      var serviceName = a.serviceName || (service ? service.name : 'ServiÃ§o');
+      var serviceName = a.serviceName || (service ? service.name : 'Serviço');
       var price = a.price != null ? a.price : (service ? service.price : 0);
 
       html += '<article class="appointment-card" data-appointment-id="' + escapeHtml(a.id) + '">';
@@ -457,7 +457,7 @@
       html += '  <div class="appt-main">';
       html += '    <p class="appt-service">' + escapeHtml(serviceName) + '</p>';
       html += '    <div class="appt-meta">';
-      html += '      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' + escapeHtml(formatDateShort(a.date)) + ' Ã s ' + escapeHtml(a.time) + '</span>';
+      html += '      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' + escapeHtml(formatDateShort(a.date)) + ' às ' + escapeHtml(a.time) + '</span>';
       html += '      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' + escapeHtml(a.name) + '</span>';
       html += '    </div>';
       if (a.notes) {
@@ -527,7 +527,7 @@
     var service = getServiceById(data.serviceId);
 
     if (!data.serviceId || !service) {
-      showFieldError('service', 'serviceSelect', 'Selecione um serviÃ§o.');
+      showFieldError('service', 'serviceSelect', 'Selecione um serviço.');
       ok = false;
     }
     if (!data.date) {
@@ -537,32 +537,32 @@
       showFieldError('date', 'dateInput', 'Escolha uma data a partir de hoje.');
       ok = false;
     } else if (isSunday(data.date)) {
-      showFieldError('date', 'dateInput', 'NÃ£o atendemos aos domingos. Escolha outro dia.');
+      showFieldError('date', 'dateInput', 'Não atendemos aos domingos. Escolha outro dia.');
       ok = false;
     }
     if (!data.time) {
-      showFieldError('time', 'timeSelect', 'Escolha um horÃ¡rio.');
+      showFieldError('time', 'timeSelect', 'Escolha um horário.');
       ok = false;
     }
     if (!data.name) {
       showFieldError('name', 'nameInput', 'Informe seu nome.');
       ok = false;
     } else if (data.name.length < 2) {
-      showFieldError('name', 'nameInput', 'Informe um nome vÃ¡lido.');
+      showFieldError('name', 'nameInput', 'Informe um nome válido.');
       ok = false;
     }
     if (!data.phone) {
       showFieldError('phone', 'phoneInput', 'Informe seu telefone ou WhatsApp.');
       ok = false;
     } else if (!isValidPhone(data.phone)) {
-      showFieldError('phone', 'phoneInput', 'Informe um telefone vÃ¡lido com DDD.');
+      showFieldError('phone', 'phoneInput', 'Informe um telefone válido com DDD.');
       ok = false;
     }
 
     // Availability check (only if basics are valid)
     if (ok && service) {
       if (!isSlotAvailable(data.date, data.time, service.duration)) {
-        showFieldError('time', 'timeSelect', 'Esse horÃ¡rio nÃ£o estÃ¡ mais disponÃ­vel. Escolha outro.');
+        showFieldError('time', 'timeSelect', 'Esse horário não está mais disponível. Escolha outro.');
         ok = false;
       }
     }
@@ -691,7 +691,7 @@
     }
     if (!appt) return;
 
-    var msg = 'Cancelar o agendamento de ' + appt.serviceName + ' em ' + formatDateShort(appt.date) + ' Ã s ' + appt.time + '?';
+    var msg = 'Cancelar o agendamento de ' + appt.serviceName + ' em ' + formatDateShort(appt.date) + ' às ' + appt.time + '?';
     if (!window.confirm(msg)) return;
 
     appointments = appointments.filter(function (a) { return a.id !== id; });
@@ -871,6 +871,42 @@
     if (el) el.textContent = String(new Date().getFullYear());
   }
 
+  function initScrollBackgroundAnimation() {
+    var heroBg = document.querySelector('.hero-bg');
+    if (!heroBg) return;
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+
+    function apply() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      var delta = y - lastY;
+      var body = document.body;
+
+      if (Math.abs(delta) > 2) {
+        if (delta > 0) {
+          body.classList.add('scroll-down');
+          body.classList.remove('scroll-up');
+        } else {
+          body.classList.add('scroll-up');
+          body.classList.remove('scroll-down');
+        }
+      }
+
+      var shift = Math.max(-40, Math.min(40, y * 0.12));
+      heroBg.style.transform = 'translate3d(0,' + shift.toFixed(2) + 'px,0)';
+      lastY = y;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(apply);
+    }, { passive: true });
+
+    apply();
+  }
+
   function init() {
     setFooterYear();
     setDateBounds();
@@ -880,6 +916,7 @@
     updateSummary();
     renderAppointments();
     bindEvents();
+    initScrollBackgroundAnimation();
   }
 
   if (document.readyState === 'loading') {
@@ -889,6 +926,8 @@
   }
 
 })();
+
+
 
 
 

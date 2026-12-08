@@ -1,4 +1,4 @@
-﻿/* ===========================================
+/* ===========================================
    BASE & TOKENS
    =========================================== */
 :root {
@@ -368,6 +368,198 @@ textarea:focus-visible {
   bottom: 40px;
   left: 5%;
   opacity: 0.04;
+}
+
+.hero-stripe-3 {
+  width: 180px;
+  height: 180px;
+  top: 38%;
+  right: 28%;
+  opacity: 0.035;
+  background: #2f6ea8;
+}
+
+/* Ambient decorative layers */
+.hero-glow,
+.hero-ring,
+.hero-spark {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.hero-glow {
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+}
+.hero-glow-1 {
+  width: 420px;
+  height: 420px;
+  top: -40px;
+  left: -80px;
+  background: radial-gradient(circle at 30% 30%, rgba(86, 145, 196, 0.35), rgba(86, 145, 196, 0.0) 68%);
+}
+.hero-glow-2 {
+  width: 520px;
+  height: 520px;
+  right: 8%;
+  bottom: -160px;
+  background: radial-gradient(circle at 40% 40%, rgba(31, 79, 122, 0.22), rgba(31, 79, 122, 0.0) 72%);
+}
+
+.hero-ring {
+  border-radius: 50%;
+  border: 1px solid rgba(31, 79, 122, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+}
+.hero-ring-1 {
+  width: 360px;
+  height: 360px;
+  top: 40px;
+  right: 18%;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.0) 54%, rgba(31,79,122,0.04) 55%, rgba(31,79,122,0.04) 56%, rgba(255,255,255,0.0) 57%);
+}
+.hero-ring-2 {
+  width: 220px;
+  height: 220px;
+  left: 18%;
+  bottom: 30px;
+  border-color: rgba(31, 79, 122, 0.12);
+}
+
+.hero-spark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(31, 79, 122, 0.25);
+  box-shadow: 0 0 0 6px rgba(31, 79, 122, 0.05);
+}
+.hero-spark-1 { top: 22%; left: 12%; }
+.hero-spark-2 { top: 58%; right: 14%; width: 8px; height: 8px; }
+.hero-spark-3 { top: 18%; right: 38%; width: 6px; height: 6px; background: rgba(31,79,122,0.18); }
+
+/* Scroll-reactive background animation */
+.hero-bg {
+  will-change: transform;
+  transition: transform 0.12s linear;
+}
+.hero-stripe,
+.hero-glow,
+.hero-ring,
+.hero-spark {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, background-color 0.7s ease, border-color 0.7s ease;
+  will-change: transform, opacity;
+}
+
+/* Ambient floating motion */
+.hero-glow-1 { animation: floatA 14s ease-in-out infinite; }
+.hero-glow-2 { animation: floatB 16s ease-in-out infinite; }
+.hero-ring-1 { animation: spinSlow 28s linear infinite; }
+.hero-ring-2 { animation: spinSlowReverse 22s linear infinite; }
+.hero-spark-1 { animation: drift 9s ease-in-out infinite; }
+.hero-spark-2 { animation: drift 11s ease-in-out infinite 1s; }
+.hero-spark-3 { animation: drift 8s ease-in-out infinite 0.5s; }
+
+@keyframes floatA {
+  0%, 100% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(30px, 20px, 0) scale(1.04); }
+}
+@keyframes floatB {
+  0%, 100% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(-25px, -18px, 0) scale(1.05); }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spinSlowReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0,0,0); opacity: 0.7; }
+  50% { transform: translate3d(0,-14px,0); opacity: 1; }
+}
+
+body.scroll-down .hero-stripe-1 {
+  transform: translate3d(-50px, 70px, 0) scale(1.08);
+  opacity: 0.1;
+}
+body.scroll-down .hero-stripe-2 {
+  transform: translate3d(60px, -35px, 0) scale(0.92);
+  opacity: 0.07;
+}
+body.scroll-down .hero-stripe-3 {
+  transform: translate3d(-20px, 40px, 0) scale(1.06);
+  opacity: 0.07;
+}
+body.scroll-down .hero-glow-1 { transform: translate3d(-30px, 40px, 0) scale(1.05); opacity: 0.9; }
+body.scroll-down .hero-glow-2 { transform: translate3d(30px, -20px, 0) scale(0.96); opacity: 0.55; }
+body.scroll-down .hero-ring-1 { transform: translate3d(-25px, 35px, 0) rotate(12deg); border-color: rgba(31,79,122,0.24); }
+body.scroll-down .hero-ring-2 { transform: translate3d(25px, -20px, 0) rotate(-10deg); }
+
+body.scroll-up .hero-stripe-1 {
+  transform: translate3d(35px, -45px, 0) scale(0.94);
+  opacity: 0.05;
+}
+body.scroll-up .hero-stripe-2 {
+  transform: translate3d(-40px, 45px, 0) scale(1.08);
+  opacity: 0.05;
+}
+body.scroll-up .hero-stripe-3 {
+  transform: translate3d(25px, -30px, 0) scale(0.96);
+  opacity: 0.04;
+}
+body.scroll-up .hero-glow-1 { transform: translate3d(25px, -25px, 0) scale(0.96); opacity: 0.55; }
+body.scroll-up .hero-glow-2 { transform: translate3d(-20px, 25px, 0) scale(1.04); opacity: 0.8; }
+body.scroll-up .hero-ring-1 { transform: translate3d(20px, -25px, 0) rotate(-10deg); }
+body.scroll-up .hero-ring-2 { transform: translate3d(-20px, 20px, 0) rotate(10deg); }
+
+body.scroll-down .hero {
+  background-color: #e9f1f8;
+}
+body.scroll-up .hero {
+  background-color: #f7fafe;
+}
+.hero {
+  transition: background-color 0.6s ease;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(120, 170, 214, 0.18), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 82% 75%, rgba(31, 79, 122, 0.10), transparent 72%);
+}
+@media (max-width: 768px) {
+  .hero-ring-1 { width: 240px; height: 240px; right: 5%; }
+  .hero-ring-2 { width: 150px; height: 150px; left: 6%; }
+  .hero-glow-1, .hero-glow-2 { width: 280px; height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg,
+  .hero-stripe,
+  .hero-glow,
+  .hero-ring,
+  .hero-spark,
+  .hero {
+    transition: none !important;
+    animation: none !important;
+  }
+  body.scroll-down .hero-stripe-1,
+  body.scroll-down .hero-stripe-2,
+  body.scroll-down .hero-stripe-3,
+  body.scroll-down .hero-glow-1,
+  body.scroll-down .hero-glow-2,
+  body.scroll-down .hero-ring-1,
+  body.scroll-down .hero-ring-2,
+  body.scroll-up .hero-stripe-1,
+  body.scroll-up .hero-stripe-2,
+  body.scroll-up .hero-stripe-3,
+  body.scroll-up .hero-glow-1,
+  body.scroll-up .hero-glow-2,
+  body.scroll-up .hero-ring-1,
+  body.scroll-up .hero-ring-2 {
+    transform: none !important;
+  }
 }
 
 .hero-inner {
@@ -1605,5 +1797,3 @@ select option {
     scroll-behavior: auto !important;
   }
 }
-
-
