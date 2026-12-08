@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Agende seu horário na Barbearia Jonax. Corte, barba e cuidados masculinos com atendimento a domicílio.">
+  <title>Barbearia Jonax — Agende seu horário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Barbearia Jonax - início">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="navalhete.png" alt="" class="brand-logo" width="34" height="34">
+        </span>
+        <span class="brand-name">Jonax</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Navega��o principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#agendar">Agendar</a>
+        <a href="#meus-agendamentos" id="navMeusAgendamentos">Meus horários</a>
+        <a href="#contato" class="nav-cta">Contato</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-stripe hero-stripe-1"></div>
+      <div class="hero-stripe hero-stripe-2"></div>
+    </div>
+    <div class="container hero-inner">
+      <p class="eyebrow hero-eyebrow">
+        <span class="eyebrow-line" aria-hidden="true"></span>
+        Barbeiro moderno
+      </p>
+      <h1 class="hero-title">Seu estilo,<br><span class="hero-title-accent">na hora certa.</span></h1>
+      <p class="hero-lead">Corte, barba e cuidado de verdade. Agende seu horário em poucos cliques e receba o atendimento no conforto da sua casa.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#agendar">
+          Agendar horário
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#servicos">Ver serviços</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">1</span>
+          <span class="stat-label">Ano de experiência</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat">
+          <span class="stat-number">Seg–Sáb</span>
+          <span class="stat-label">09h às 19h</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat">
+          <span class="stat-number">A domicílio</span>
+          <span class="stat-label">Atendimento onde você estiver</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section section-services" id="servicos">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Nossos serviços</p>
+        <h2 class="section-title">Cuidado completo <span class="title-accent">para você.</span></h2>
+        <p class="section-lead">Escolha o serviço ideal. Todos incluem atendimento personalizado e acabamento caprichado.</p>
+      </div>
+      <div class="services-grid" id="servicesGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking -->
+  <section class="section section-booking" id="agendar">
+    <div class="container booking-layout">
+      <div class="booking-intro">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Agendamento</p>
+        <h2 class="section-title">Reserve seu <span class="title-accent">horário.</span></h2>
+        <p class="section-lead">Preencha os dados abaixo e confirme. Você recebe a confirmar na tela na hora.</p>
+
+        <div class="booking-perks">
+          <div class="perk">
+            <span class="perk-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div>
+              <p class="perk-title">Sem espera</p>
+              <p class="perk-text">Na hora marcada, o atendimento vai até você.</p>
+            </div>
+          </div>
+          <div class="perk">
+            <span class="perk-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </span>
+            <div>
+              <p class="perk-title">Confirmação imediata</p>
+              <p class="perk-text">Seu horário fica reservado na hora.</p>
+            </div>
+          </div>
+          <div class="perk">
+            <span class="perk-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <div>
+              <p class="perk-title">Lembrete fácil</p>
+              <p class="perk-text">Consulte seus agendamentos quando quiser.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-contact-note">
+          <p class="note-label">Prefere agendar por WhatsApp?</p>
+          <p class="note-value">
+            <img src="whatsapp.png" alt="WhatsApp" class="whatsapp-icon" width="20" height="20">
+            <a class="contact-link" href="https://wa.me/5521982629761" target="_blank" rel="noopener">(21) 98262-9761</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="booking-card">
+        <form class="booking-form" id="bookingForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="serviceSelect">Serviço <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="serviceSelect" class="form-input" required>
+                <option value="">Selecione um serviço</option>
+              </select>
+            </div>
+            <p class="field-error" id="err-service" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="dateInput">Data <span class="req">*</span></label>
+              <input type="date" id="dateInput" class="form-input" required>
+              <p class="field-error" id="err-date" role="status" aria-live="polite"></p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="timeSelect">horário <span class="req">*</span></label>
+              <div class="select-wrap">
+                <select id="timeSelect" class="form-input" required>
+                  <option value="">Selecione a data primeiro</option>
+                </select>
+              </div>
+              <p class="field-error" id="err-time" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="nameInput">Seu nome <span class="req">*</span></label>
+            <input type="text" id="nameInput" class="form-input" placeholder="Como podemos te chamar?" autocomplete="name" required maxlength="80">
+            <p class="field-error" id="err-name" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phoneInput">WhatsApp / Telefone <span class="req">*</span></label>
+            <input type="tel" id="phoneInput" class="form-input" placeholder="(11) 99999-9999" autocomplete="tel" required maxlength="20">
+            <p class="field-error" id="err-phone" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="notesInput">Observação <span class="optional">(opcional)</span></label>
+            <textarea id="notesInput" class="form-input form-textarea" placeholder="Algum detalhe? Ex: degrad�, barba desenhada..." rows="3" maxlength="200"></textarea>
+          </div>
+
+          <div class="booking-summary" id="bookingSummary" aria-live="polite">
+            <div class="summary-row">
+              <span class="summary-label">Serviço</span>
+              <span class="summary-value" id="summaryService">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Data e hora</span>
+              <span class="summary-value" id="summaryDateTime">—</span>
+            </div>
+            <div class="summary-row summary-row-total">
+              <span class="summary-label">Total</span>
+              <span class="summary-value" id="summaryPrice">—</span>
+            </div>
+          </div>
+
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+            <span class="btn-label">Confirmar agendamento</span>
+          </button>
+          <p class="form-footnote">Ao confirmar, seu horário fica reservado. Pagamento no atendimento.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- My appointments -->
+  <section class="section section-appointments" id="meus-agendamentos">
+    <div class="container">
+      <div class="section-header section-header-row">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Seus horários</p>
+          <h2 class="section-title">Meus <span class="title-accent">agendamentos.</span></h2>
+          <p class="section-lead">Consulte ou cancele seus horários agendados neste dispositivo.</p>
+        </div>
+        <div class="appointments-filter">
+          <label class="filter-label" for="filterPhone">Filtrar por telefone</label>
+          <input type="tel" id="filterPhone" class="form-input filter-input" placeholder="Digite seu telefone">
+        </div>
+      </div>
+
+      <div class="appointments-list" id="appointmentsList">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Footer info -->
+  <section class="section section-contact" id="contato">
+    <div class="container contact-layout">
+      <div class="contact-card">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Atendimento</p>
+        <h2 class="section-title">A gente vai até <span class="title-accent">você.</span></h2>
+        <p class="section-lead">Atendimento a domicílio com hora marcada. Agende pelo site ou pelo WhatsApp.</p>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <span class="contact-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <div>
+              <p class="contact-label">Local de atendimento</p>
+              <p class="contact-value">A domicílio<br><span class="muted">Atendemos na sua casa ou no endereço de sua preferência</span></p>
+            </div>
+          </li>
+          <li class="contact-item">
+            <span class="contact-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div>
+              <p class="contact-label">horário de funcionamento</p>
+              <p class="contact-value">Segunda a sábado, 09h às 19h<br><span class="muted">Domingo fechado</span></p>
+            </div>
+          </li>
+          <li class="contact-item">
+            <span class="contact-icon contact-icon-wa" aria-hidden="true">
+              <img src="whatsapp.png" alt="" width="24" height="24">
+            </span>
+            <div>
+              <p class="contact-label">Telefone / WhatsApp</p>
+              <p class="contact-value"><a class="contact-link" href="https://wa.me/5521982629761" target="_blank" rel="noopener">(21) 98262-9761</a></p>
+            </div>
+          </li>
+          <li class="contact-item">
+            <span class="contact-icon contact-icon-ig" aria-hidden="true">
+              <img src="instagram.png" alt="" width="24" height="24">
+            </span>
+            <div>
+              <p class="contact-label">Instagram</p>
+              <p class="contact-value"><a class="contact-link" href="https://instagram.com/jonaxducorte" target="_blank" rel="noopener">@jonaxducorte</a></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="contact-visual" aria-hidden="true">
+        <div class="contact-visual-inner">
+          <div class="visual-barber-pole">
+            <div class="pole-cap pole-cap-top"></div>
+            <div class="pole-body">
+              <div class="pole-stripes"></div>
+            </div>
+            <div class="pole-cap pole-cap-bottom"></div>
+          </div>
+          <p class="visual-wordmark">JONAX</p>
+          <p class="visual-tagline">Desde 2025</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="navalhete.png" alt="" class="brand-logo brand-logo-sm" width="28" height="28">
+        </span>
+        <span class="brand-name">Jonax</span>
+      </div>
+      <p class="footer-copy">&copy; <span id="footerYear"></span> Barbearia Jonax. Todos os direitos reservados.</p>
+      <p class="footer-note">Feito com cuidado.</p>
+    </div>
+  </footer>
+
+  <!-- Confirmation modal -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <p class="modal-eyebrow">Agendamento confirmado</p>
+      <h3 class="modal-title" id="confirmModalTitle">Tudo certo, <span id="modalClientName" class="title-accent">cliente</span>!</h3>
+      <p class="modal-lead">Seu horário foi reservado. Toque no bot�o abaixo para enviar a confirmar no WhatsApp.</p>
+      <div class="modal-details">
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Serviço</span>
+          <span class="modal-detail-value" id="modalService"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Data</span>
+          <span class="modal-detail-value" id="modalDate"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">horário</span>
+          <span class="modal-detail-value" id="modalTime"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Valor</span>
+          <span class="modal-detail-value" id="modalPrice"></span>
+        </div>
+      </div>
+      <p class="modal-note">Precisa cancelar? Acesse <button class="link-btn" id="modalGoToAppointments" type="button">Meus horários</button>.</p>
+      <a class="btn btn-primary btn-full" id="modalWhatsapp" href="#" target="_blank" rel="noopener">Confirmar no WhatsApp</a>
+      <button class="btn btn-ghost btn-full" id="modalClose" type="button" style="margin-top:10px;">Fechar</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
