@@ -1594,6 +1594,16 @@ select option {
   font-size: 14px;
   color: var(--ink-soft);
 }
+.footer-admin-link {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
+}
+.footer-admin-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ===========================================
    MODAL
@@ -1993,4 +2003,72 @@ body.is-scrolling .services-glow {
 
 .appointments-summary-actions .btn {
   min-height: 44px;
+}
+/* Admin page */
+.admin-section { padding-top: 120px; }
+.admin-card {
+  background: rgba(0, 39, 108, 0.45);
+  border: 1px solid rgba(150, 179, 255, 0.22);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.20);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.admin-hidden { display: none !important; }
+.admin-card-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  color: #F4F7FF;
+}
+.admin-muted { color: #D7E2FF; margin-bottom: 16px; }
+.admin-small { font-size: 13px; margin-top: 14px; margin-bottom: 0; opacity: 0.9; }
+.admin-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.admin-panel-top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom: 18px; }
+.admin-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: end; margin-bottom: 10px; }
+.admin-stat {
+  background: rgba(0,0,61,0.35);
+  border: 1px solid rgba(150,179,255,0.2);
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 88px;
+}
+.admin-stat-label { color:#D7E2FF; font-size: 14px; margin-bottom: 8px; }
+.admin-stat-value { font-size: 40px; line-height: 1; font-weight: 700; color:#96B3FF; font-family: var(--serif); }
+.admin-subsection { margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(150,179,255,0.18); }
+.admin-subtitle { font-size: 20px; margin-bottom: 14px; color:#F4F7FF; font-family: var(--serif); }
+.admin-list { display: grid; gap: 12px; }
+.admin-appt {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(0,0,61,0.28);
+  border: 1px solid rgba(150,179,255,0.16);
+}
+.admin-appt-time { font-weight: 700; color:#96B3FF; font-size: 18px; }
+.admin-appt-name { color:#F4F7FF; font-weight: 600; }
+.admin-appt-meta { color:#D7E2FF; font-size: 14px; margin-top: 4px; }
+.admin-appt-price { color:#F4F7FF; font-weight: 600; white-space: nowrap; }
+.admin-empty {
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(0,0,61,0.22);
+  border: 1px dashed rgba(150,179,255,0.25);
+  color: #D7E2FF;
+}
+
+#adminFeedback { margin-top: 12px; min-height: 1.2em; }
+#adminFeedback.is-success { color: #9BE7A8; }
+#adminFeedback.is-error { color: #FFB3B8; }
+
+@media (max-width: 768px) {
+  .admin-grid { grid-template-columns: 1fr; }
+  .admin-panel-top { flex-direction: column; align-items: stretch; }
+  .admin-appt { grid-template-columns: 72px 1fr; }
+  .admin-appt-price { grid-column: 1 / -1; }
 }

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel administrativo - Barbearia Jonax">
+  <title>Admin - Barbearia Jonax</title>
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+  <link href="https://fonts.cdnfonts.com/css/telka-extended" rel="stylesheet">
+  <link rel="icon" href="navalhete.png" type="image/png">
+  <link rel="apple-touch-icon" href="navalhete.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#inicio" aria-label="Barbearia Jonax - início">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="navalhete.png" alt="" class="brand-logo" width="34" height="34">
+        </span>
+        <span class="brand-name">Jonax</span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação admin">
+        <a href="index.html#inicio">Site</a>
+        <a href="index.html#meus-agendamentos">Agendamentos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section admin-section">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Admin</p>
+        <h2 class="section-title">Painel do <span class="title-accent">barbeiro.</span></h2>
+        <p class="section-lead">Veja quantos agendamentos você tem no dia e envie o resumo no WhatsApp.</p>
+      </div>
+
+      <div class="admin-card" id="adminGateCard">
+        <h3 class="admin-card-title">Acesso restrito</h3>
+        <p class="admin-muted">Entre com o e-mail e a senha do administrador.</p>
+        <div class="form-group">
+          <label class="form-label" for="adminEmailInput">E-mail</label>
+          <input type="email" id="adminEmailInput" class="form-input" autocomplete="username" placeholder="seuemail@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adminPasswordInput">Senha</label>
+          <input type="password" id="adminPasswordInput" class="form-input" autocomplete="current-password" placeholder="Sua senha">
+          <p class="field-error" id="adminAuthError" role="status" aria-live="polite"></p>
+        </div>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-primary" id="adminLoginBtn">Entrar</button>
+        </div>
+      </div>
+
+      <div class="admin-card admin-hidden" id="adminPanelCard">
+        <div class="admin-panel-top">
+          <div>
+            <h3 class="admin-card-title">Resumo do dia</h3>
+            <p class="admin-muted">Agendamentos salvos no banco de dados (todos os dispositivos).</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="adminLogoutBtn">Sair</button>
+        </div>
+
+        <div class="admin-grid">
+          <div class="form-group">
+            <label class="form-label" for="adminDateInput">Data</label>
+            <input type="date" id="adminDateInput" class="form-input">
+          </div>
+          <div class="admin-stat">
+            <p class="admin-stat-label">Total de agendamentos</p>
+            <p class="admin-stat-value" id="adminTotalCount">0</p>
+          </div>
+          <div class="admin-stat">
+            <p class="admin-stat-label">Valor estimado</p>
+            <p class="admin-stat-value" id="adminRevenue">R$ 0</p>
+          </div>
+        </div>
+
+        <div class="admin-actions">
+          <button type="button" class="btn btn-ghost" id="adminRefreshBtn">Atualizar</button>
+          <button type="button" class="btn btn-primary" id="adminSendSummaryBtn">Enviar resumo no WhatsApp</button>
+          <button type="button" class="btn btn-ghost" id="adminCopySummaryBtn">Copiar resumo</button>
+        </div>
+
+        <p class="form-feedback" id="adminFeedback" role="status" aria-live="polite"></p>
+
+        <div class="admin-subsection">
+          <h4 class="admin-subtitle">Agendamentos do dia</h4>
+          <div id="adminAppointmentsList" class="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>

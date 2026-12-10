@@ -1,6 +1,6 @@
 /**
  * Barbearia Jonax - Agendamento
- * Vanilla JS: services, booking form, availability, localStorage persistence.
+ * Vanilla JS + Supabase: services, booking form, availability and appointments.
  */
 (function () {
   'use strict';
@@ -8,8 +8,16 @@
   // --------------------------------------------------
   // CONFIG & DATA
   // --------------------------------------------------
-  var STORAGE_KEY = 'jonax_agendamentos_v1';
+  var SUPABASE_URL = 'https://hwkzamfuzxndjndaqhlb.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3a3phbWZ1enhuZGpuZGFxaGxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NzA1MjcsImV4cCI6MjExMjM0NjUyN30.yzjRKNjFSUMJNzK_j2vGQvYwlBgc97O_2XwpC4Rg6zA';
+
   var WHATSAPP_NUMBER = '5521982629761';
+  var LAST_PHONE_KEY = 'jonax_last_phone_v1';
+
+  var sb = null;
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
 
   var SERVICES = [
     {
@@ -65,15 +73,13 @@
   // --------------------------------------------------
   // STATE
   // --------------------------------------------------
-  var appointments = loadAppointments();
+  var occupiedSlots = [];        // { date, time, durationMinutes }
+  var myAppointments = [];       // appointments for the phone in the filter
+  var adminDayAppointments = []; // appointments loaded on the admin page
 
   // --------------------------------------------------
   // UTILITIES
   // --------------------------------------------------
-  function uid() {
-    return 'ag_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-  }
-
   function pad(n) {
     return n < 10 ? '0' + n : '' + n;
   }
@@ -87,7 +93,7 @@
   }
 
   function parseISODate(iso) {
-    var parts = iso.split('-');
+    var parts = String(iso || '').split('-');
     if (parts.length !== 3) return null;
     return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   }
@@ -121,7 +127,7 @@
   }
 
   function timeToMinutes(timeStr) {
-    var parts = timeStr.split(':');
+    var parts = String(timeStr || '0:0').split(':');
     return Number(parts[0]) * 60 + Number(parts[1]);
   }
 
@@ -133,7 +139,7 @@
   }
 
   function escapeHtml(str) {
-    return String(str)
+    return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -175,29 +181,90 @@
     return now.getHours() * 60 + now.getMinutes();
   }
 
-  // --------------------------------------------------
-  // STORAGE
-  // --------------------------------------------------
-  function loadAppointments() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      var parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(function (a) {
-        return a && typeof a.id === 'string' && typeof a.date === 'string' && typeof a.time === 'string';
-      });
-    } catch (e) {
-      return [];
-    }
+  function getStoredPhone() {
+    try { return normalizePhone(localStorage.getItem(LAST_PHONE_KEY) || ''); } catch (e) { return ''; }
   }
 
-  function saveAppointments() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
-    } catch (e) {
-      // localStorage may be unavailable; the app still works in-memory
+  function storePhone(digits) {
+    try { localStorage.setItem(LAST_PHONE_KEY, digits); } catch (e) { /* ignore */ }
+  }
+
+  function rowToAppointment(row) {
+    return {
+      id: row.id,
+      serviceId: row.service_id,
+      serviceName: row.service_name,
+      price: row.price,
+      durationMinutes: row.duration_minutes,
+      date: row.date,
+      time: row.time,
+      name: row.name,
+      phone: row.phone,
+      notes: row.notes,
+      createdAt: row.created_at
+    };
+  }
+
+  // --------------------------------------------------
+  // SUPABASE DATA LAYER
+  // --------------------------------------------------
+  function hasSupabase() {
+    return !!sb;
+  }
+
+  function fetchOccupiedSlots() {
+    if (!sb) return Promise.resolve([]);
+    return Promise.resolve(sb.rpc('horarios_ocupados')).then(function (res) {
+      if (res.error) throw res.error;
+      occupiedSlots = (res.data || []).map(function (r) {
+        return { date: r.date, time: r.time, durationMinutes: Number(r.duration_minutes) || 30 };
+      });
+      return occupiedSlots;
+    });
+  }
+
+  function refreshOccupiedSlots() {
+    return fetchOccupiedSlots().then(function () {
+      renderTimeSlots();
+    }, function () {
+      // Keep the page usable even if the request fails
+    });
+  }
+
+  function fetchMyAppointments(phoneDigits) {
+    if (!sb || !phoneDigits) {
+      myAppointments = [];
+      renderAppointments();
+      return Promise.resolve();
     }
+    return Promise.resolve(sb.rpc('meus_agendamentos', { telefone: phoneDigits })).then(function (res) {
+      if (res.error) throw res.error;
+      myAppointments = (res.data || []).map(rowToAppointment);
+      renderAppointments();
+    }, function () {
+      myAppointments = [];
+      renderAppointments();
+    });
+  }
+
+  function createAppointment(payload) {
+    if (!sb) return Promise.reject(new Error('Supabase unavailable'));
+    return Promise.resolve(sb.from('agendamentos').insert(payload));
+  }
+
+  function cancelAppointmentOnServer(id, phoneDigits) {
+    if (!sb) return Promise.reject(new Error('Supabase unavailable'));
+    return Promise.resolve(sb.rpc('cancelar_agendamento', { p_id: id, telefone: phoneDigits }));
+  }
+
+  function adminFetchDay(dateIso) {
+    if (!sb) return Promise.resolve([]);
+    return Promise.resolve(
+      sb.from('agendamentos').select('*').eq('date', dateIso).order('time', { ascending: true })
+    ).then(function (res) {
+      if (res.error) throw res.error;
+      return (res.data || []).map(rowToAppointment);
+    });
   }
 
   // --------------------------------------------------
@@ -211,8 +278,8 @@
     return slots;
   }
 
-  function getAppointmentsForDate(isoDate) {
-    return appointments.filter(function (a) { return a.date === isoDate; });
+  function getOccupiedForDate(isoDate) {
+    return occupiedSlots.filter(function (a) { return a.date === isoDate; });
   }
 
   // Returns true if [start, start+duration) overlaps with [otherStart, otherStart+otherDuration)
@@ -220,7 +287,7 @@
     return startA < startB + durationB && startB < startA + durationA;
   }
 
-  function isSlotAvailable(isoDate, slotTime, serviceDuration, excludeId) {
+  function isSlotAvailable(isoDate, slotTime, serviceDuration) {
     var slotStart = timeToMinutes(slotTime);
     var slotEnd = slotStart + serviceDuration;
 
@@ -233,10 +300,9 @@
     }
 
     // Must not overlap existing appointments
-    var dayAppointments = getAppointmentsForDate(isoDate);
+    var dayAppointments = getOccupiedForDate(isoDate);
     for (var i = 0; i < dayAppointments.length; i++) {
       var a = dayAppointments[i];
-      if (excludeId && a.id === excludeId) continue;
       var aStart = timeToMinutes(a.time);
       var aDuration = Number(a.durationMinutes) || 30;
       if (overlaps(slotStart, serviceDuration, aStart, aDuration)) {
@@ -246,21 +312,10 @@
     return true;
   }
 
-  function getAvailableSlots(isoDate, serviceDuration) {
-    if (!isoDate || isSunday(isoDate) || isPastDate(isoDate)) return [];
-    var all = generateSlots();
-    var available = [];
-    for (var i = 0; i < all.length; i++) {
-      if (isSlotAvailable(isoDate, all[i], serviceDuration)) {
-        available.push(all[i]);
-      }
-    }
-    return available;
+  function hasConflict(isoDate, slotTime, serviceDuration) {
+    return !isSlotAvailable(isoDate, slotTime, serviceDuration);
   }
 
-  function hasConflict(isoDate, slotTime, serviceDuration) {
-    return !isSlotAvailable(isoDate, slotTime, serviceDuration, null);
-  }
   // --------------------------------------------------
   // RENDERING
   // --------------------------------------------------
@@ -376,7 +431,7 @@
     var timeVal = timeSelect ? timeSelect.value : '';
 
     if (summaryService) {
-      summaryService.textContent = service ? service.name + ' (' + service.duration + ' min)' : ',—';
+      summaryService.textContent = service ? service.name + ' (' + service.duration + ' min)' : '—';
     }
     if (summaryDateTime) {
       if (dateVal && timeVal) {
@@ -384,14 +439,21 @@
       } else if (dateVal) {
         summaryDateTime.textContent = formatDateShort(dateVal) + ' (escolha o horário)';
       } else {
-        summaryDateTime.textContent = ',—';
+        summaryDateTime.textContent = '—';
       }
     }
     if (summaryPrice) {
-      summaryPrice.textContent = service ? formatPrice(service.price) : ',—';
+      summaryPrice.textContent = service ? formatPrice(service.price) : '—';
     }
   }
 
+  function emptyState(title, msg) {
+    return '<div class="empty-state">' +
+      '<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>' +
+      '<p class="empty-title">' + title + '</p>' +
+      '<p class="empty-text">' + msg + '</p>' +
+      '</div>';
+  }
 
   function renderAppointments() {
     var list = document.getElementById('appointmentsList');
@@ -399,13 +461,16 @@
     if (!list) return;
 
     var filterDigits = normalizePhone(filterPhone ? filterPhone.value : '');
-    var now = new Date();
-    var nowIso = toISODate(now);
+
+    if (filterDigits.length < 10) {
+      list.innerHTML = emptyState('Consulte seus horários', 'Digite seu telefone no campo acima para ver seus agendamentos.');
+      return;
+    }
+
+    var nowIso = todayISO();
     var nowMinutes = getNowMinutes();
 
-    // Show upcoming and recent (keep past ones from today visible as past? no, hide old ones)
-    var items = appointments.slice().filter(function (a) {
-      // keep if future date or today and not finished more than 30 min ago
+    var items = myAppointments.filter(function (a) {
       if (a.date > nowIso) return true;
       if (a.date === nowIso) {
         var end = timeToMinutes(a.time) + (Number(a.durationMinutes) || 30);
@@ -414,29 +479,13 @@
       return false;
     });
 
-    // Apply phone filter
-    if (filterDigits.length >= 4) {
-      items = items.filter(function (a) {
-        return normalizePhone(a.phone).indexOf(filterDigits) !== -1;
-      });
-    }
-
-    // Sort by date/time ascending
     items.sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
     });
 
     if (items.length === 0) {
-      var emptyMsg = filterDigits.length >= 4
-        ? 'Nenhum agendamento encontrado para este telefone.'
-        : 'Você ainda não tem horários agendados. <a href="#agendar">Agende agora</a>.';
-      var emptyTitle = filterDigits.length >= 4 ? 'Nada encontrado' : 'Nenhum horário marcado';
-      list.innerHTML = '<div class="empty-state">' +
-        '<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>' +
-        '<p class="empty-title">' + emptyTitle + '</p>' +
-        '<p class="empty-text">' + emptyMsg + '</p>' +
-        '</div>';
+      list.innerHTML = emptyState('Nada encontrado', 'Nenhum agendamento futuro encontrado para este telefone.');
       return;
     }
 
@@ -474,6 +523,7 @@
 
     list.innerHTML = html;
   }
+
   // --------------------------------------------------
   // FORM & VALIDATION
   // --------------------------------------------------
@@ -571,6 +621,9 @@
     return ok;
   }
 
+  // --------------------------------------------------
+  // WHATSAPP MESSAGES
+  // --------------------------------------------------
   function buildWhatsAppLink(appointment) {
     var lines = [
       'Olá! Gostaria de confirmar um agendamento:',
@@ -585,8 +638,7 @@
     if (appointment.notes) {
       lines.push('*Observação:* ' + appointment.notes);
     }
-    var text = lines.join('\n');
-    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
   function buildCancelWhatsAppLink(appointment) {
@@ -603,9 +655,44 @@
     if (appointment.notes) {
       lines.push('*Observação:* ' + appointment.notes);
     }
-    var text = lines.join('\n');
-    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
   }
+
+  function buildDailySummaryText(dateIso, list) {
+    var label = formatDateShort(dateIso) + ' (' + formatDateLongWithWeekday(dateIso) + ')';
+    var total = list.length;
+    var lines = [
+      'Resumo de agendamentos - ' + label,
+      '',
+      '*Total de agendamentos:* ' + total
+    ];
+
+    if (total === 0) {
+      lines.push('');
+      lines.push('Nenhum agendamento para este dia.');
+      return lines.join('\n');
+    }
+
+    var totalValue = 0;
+    lines.push('');
+    lines.push('*Lista:*');
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      totalValue += Number(a.price) || 0;
+      lines.push((i + 1) + '. ' + a.time + ' - ' + a.serviceName + ' (' + a.name + ')');
+    }
+    lines.push('');
+    lines.push('*Valor estimado:* ' + formatPrice(totalValue));
+    return lines.join('\n');
+  }
+
+  function buildDailySummaryWhatsAppLink(dateIso, list) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildDailySummaryText(dateIso, list));
+  }
+
+  // --------------------------------------------------
+  // SUBMIT
+  // --------------------------------------------------
   function handleSubmit(e) {
     e.preventDefault();
     clearErrors();
@@ -617,45 +704,73 @@
     }
 
     var service = getServiceById(data.serviceId);
+    var submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+    setFeedback('Salvando agendamento...', '');
 
-    // Final conflict guard (race within same tab)
-    if (hasConflict(data.date, data.time, service.duration)) {
-      showFieldError('time', 'timeSelect', 'Esse horário acabou de ser reservado. Escolha outro.');
-      setFeedback('Esse horário não está mais disponível.', 'error');
-      renderTimeSlots();
-      return;
-    }
-
-    var appointment = {
-      id: uid(),
-      serviceId: service.id,
-      serviceName: service.name,
+    var payload = {
+      service_id: service.id,
+      service_name: service.name,
       price: service.price,
-      durationMinutes: service.duration,
+      duration_minutes: service.duration,
       date: data.date,
       time: data.time,
       name: data.name,
       phone: data.phone,
-      phoneDigits: normalizePhone(data.phone),
-      notes: data.notes,
-      createdAt: new Date().toISOString()
+      notes: data.notes || null
     };
 
-    appointments.push(appointment);
-    saveAppointments();
+    fetchOccupiedSlots()
+      .then(function () {
+        if (hasConflict(data.date, data.time, service.duration)) {
+          showFieldError('time', 'timeSelect', 'Esse horário acabou de ser reservado. Escolha outro.');
+          setFeedback('Esse horário não está mais disponível.', 'error');
+          renderTimeSlots();
+          return { skipped: true };
+        }
+        return createAppointment(payload);
+      })
+      .then(function (res) {
+        if (!res || res.skipped) return;
+        if (res.error) {
+          setFeedback('Não foi possível salvar o agendamento. Tente novamente.', 'error');
+          return;
+        }
 
-    // Reset form but keep phone for convenience
-    var keepPhone = data.phone;
-    var keepName = data.name;
-    document.getElementById('bookingForm').reset();
-    document.getElementById('nameInput').value = keepName;
-    document.getElementById('phoneInput').value = keepPhone;
-    renderTimeSlots();
-    updateSummary();
-    renderAppointments();
+        var phoneDigits = normalizePhone(data.phone);
+        storePhone(phoneDigits);
+        var filter = document.getElementById('filterPhone');
+        if (filter) filter.value = formatPhoneInput(data.phone);
+        fetchMyAppointments(phoneDigits);
 
-    showConfirmation(appointment);
-}
+        var keepPhone = data.phone;
+        var keepName = data.name;
+        document.getElementById('bookingForm').reset();
+        document.getElementById('nameInput').value = keepName;
+        document.getElementById('phoneInput').value = keepPhone;
+
+        return fetchOccupiedSlots().then(function () {
+          renderTimeSlots();
+          updateSummary();
+          showConfirmation({
+            serviceName: service.name,
+            price: service.price,
+            date: data.date,
+            time: data.time,
+            name: data.name,
+            phone: data.phone,
+            notes: data.notes
+          });
+        });
+      })
+      .catch(function () {
+        setFeedback('Erro de conexão. Verifique sua internet e tente novamente.', 'error');
+      })
+      .then(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
+  }
+
   // --------------------------------------------------
   // MODAL
   // --------------------------------------------------
@@ -704,27 +819,36 @@
   // --------------------------------------------------
   function cancelAppointment(id) {
     var appt = null;
-    for (var i = 0; i < appointments.length; i++) {
-      if (appointments[i].id === id) { appt = appointments[i]; break; }
+    for (var i = 0; i < myAppointments.length; i++) {
+      if (myAppointments[i].id === id) { appt = myAppointments[i]; break; }
     }
     if (!appt) return;
 
     var msg = 'Cancelar o agendamento de ' + appt.serviceName + ' em ' + formatDateShort(appt.date) + ' às ' + appt.time + '?';
     if (!window.confirm(msg)) return;
 
-    var canceledAppt = JSON.parse(JSON.stringify(appt));
-    appointments = appointments.filter(function (a) { return a.id !== id; });
-    saveAppointments();
-    renderAppointments();
-    renderTimeSlots();
-    updateSummary();
+    var phoneDigits = normalizePhone(appt.phone);
 
-    var url = buildCancelWhatsAppLink(canceledAppt);
-    window.open(url, '_blank', 'noopener');
+    // Open WhatsApp while we still have the user gesture (avoids popup blockers)
+    window.open(buildCancelWhatsAppLink(appt), '_blank', 'noopener');
+
+    cancelAppointmentOnServer(id, phoneDigits).then(function (res) {
+      if (res.error) {
+        window.alert('Não foi possível cancelar no servidor. Tente novamente.');
+        return;
+      }
+      fetchMyAppointments(phoneDigits);
+      refreshOccupiedSlots();
+    }, function () {
+      window.alert('Erro de conexão ao cancelar. Tente novamente.');
+    });
   }
+
   // --------------------------------------------------
   // EVENTS
   // --------------------------------------------------
+  var filterDebounce = 0;
+
   function bindEvents() {
     // Nav toggle
     var navToggle = document.getElementById('navToggle');
@@ -803,8 +927,7 @@
 
     if (phoneInput) {
       phoneInput.addEventListener('input', function (e) {
-        var formatted = formatPhoneInput(e.target.value);
-        e.target.value = formatted;
+        e.target.value = formatPhoneInput(e.target.value);
         clearFieldError('phone', 'phoneInput');
       });
     }
@@ -815,12 +938,23 @@
       form.addEventListener('submit', handleSubmit);
     }
 
-    // Filter appointments
+    // Filter appointments by phone
     var filterPhone = document.getElementById('filterPhone');
     if (filterPhone) {
       filterPhone.addEventListener('input', function (e) {
-        e.target.value = formatPhoneInput(e.target.value);
-        renderAppointments();
+        var formatted = formatPhoneInput(e.target.value);
+        e.target.value = formatted;
+        var digits = normalizePhone(formatted);
+        window.clearTimeout(filterDebounce);
+        if (digits.length >= 10) {
+          storePhone(digits);
+          filterDebounce = window.setTimeout(function () {
+            fetchMyAppointments(digits);
+          }, 350);
+        } else {
+          myAppointments = [];
+          renderAppointments();
+        }
       });
     }
 
@@ -833,7 +967,6 @@
         cancelAppointment(btn.getAttribute('data-cancel-id'));
       });
     }
-
 
     // Modal
     var modalClose = document.getElementById('modalClose');
@@ -947,7 +1080,6 @@
         servicesBg.style.transform = 'translate3d(0,' + shiftY.toFixed(2) + 'px,0)';
       }
 
-
       lastY = targetY;
 
       // Keep animating until close to target (smooth catch-up)
@@ -978,6 +1110,180 @@
     requestRender();
   }
 
+  // --------------------------------------------------
+  // ADMIN PAGE
+  // --------------------------------------------------
+  function isAdminPage() {
+    return !!document.getElementById('adminPanelCard') || document.body.classList.contains('admin-page');
+  }
+
+  function setAdminFeedback(msg, type) {
+    var el = document.getElementById('adminFeedback');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'form-feedback' + (type ? ' is-' + type : '');
+  }
+
+  function renderAdminDay() {
+    var dateInput = document.getElementById('adminDateInput');
+    var totalEl = document.getElementById('adminTotalCount');
+    var revenueEl = document.getElementById('adminRevenue');
+    var listEl = document.getElementById('adminAppointmentsList');
+    if (!dateInput || !totalEl || !listEl) return;
+
+    var dateIso = dateInput.value || todayISO();
+    setAdminFeedback('Carregando agendamentos...', '');
+
+    adminFetchDay(dateIso).then(function (items) {
+      adminDayAppointments = items;
+      totalEl.textContent = String(items.length);
+
+      var revenue = 0;
+      for (var r = 0; r < items.length; r++) revenue += Number(items[r].price) || 0;
+      if (revenueEl) revenueEl.textContent = formatPrice(revenue);
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="admin-empty">Nenhum agendamento para este dia.</div>';
+      } else {
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+          var a = items[i];
+          html += '<article class="admin-appt">';
+          html += '  <div class="admin-appt-time">' + escapeHtml(a.time) + '</div>';
+          html += '  <div>';
+          html += '    <p class="admin-appt-name">' + escapeHtml(a.name) + '</p>';
+          html += '    <p class="admin-appt-meta">' + escapeHtml(a.serviceName) + ' · ' + escapeHtml(a.phone || '') + '</p>';
+          html += '  </div>';
+          html += '  <div class="admin-appt-price">' + formatPrice(a.price) + '</div>';
+          html += '</article>';
+        }
+        listEl.innerHTML = html;
+      }
+      setAdminFeedback('', '');
+    }).catch(function () {
+      setAdminFeedback('Não foi possível carregar os agendamentos. Verifique a conexão ou faça login novamente.', 'error');
+    });
+  }
+
+  function showAdminPanel(show) {
+    var gate = document.getElementById('adminGateCard');
+    var panel = document.getElementById('adminPanelCard');
+    if (gate) gate.classList.toggle('admin-hidden', !!show);
+    if (panel) panel.classList.toggle('admin-hidden', !show);
+  }
+
+  function initAdminPage() {
+    if (!isAdminPage()) return;
+
+    var emailInput = document.getElementById('adminEmailInput');
+    var passwordInput = document.getElementById('adminPasswordInput');
+    var authError = document.getElementById('adminAuthError');
+    var loginBtn = document.getElementById('adminLoginBtn');
+    var logoutBtn = document.getElementById('adminLogoutBtn');
+    var dateInput = document.getElementById('adminDateInput');
+    var refreshBtn = document.getElementById('adminRefreshBtn');
+    var sendBtn = document.getElementById('adminSendSummaryBtn');
+    var copyBtn = document.getElementById('adminCopySummaryBtn');
+
+    if (dateInput && !dateInput.value) dateInput.value = todayISO();
+
+    function lock() {
+      showAdminPanel(false);
+      adminDayAppointments = [];
+    }
+
+    function unlock() {
+      showAdminPanel(true);
+      renderAdminDay();
+    }
+
+    if (!hasSupabase()) {
+      if (authError) authError.textContent = 'Não foi possível carregar o Supabase. Verifique a conexão.';
+      showAdminPanel(false);
+      return;
+    }
+
+    sb.auth.getSession().then(function (res) {
+      var session = res && res.data ? res.data.session : null;
+      if (session) unlock(); else lock();
+    }, function () { lock(); });
+
+    function doLogin() {
+      var email = emailInput ? String(emailInput.value || '').trim() : '';
+      var password = passwordInput ? String(passwordInput.value || '') : '';
+      if (authError) authError.textContent = '';
+      if (!email || !password) {
+        if (authError) authError.textContent = 'Preencha e-mail e senha.';
+        return;
+      }
+      if (loginBtn) loginBtn.disabled = true;
+      sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+        if (loginBtn) loginBtn.disabled = false;
+        if (res.error) {
+          if (authError) authError.textContent = 'Não foi possível entrar: ' + res.error.message;
+          return;
+        }
+        if (passwordInput) passwordInput.value = '';
+        unlock();
+      }, function () {
+        if (loginBtn) loginBtn.disabled = false;
+        if (authError) authError.textContent = 'Erro de conexão. Tente novamente.';
+      });
+    }
+
+    if (loginBtn) loginBtn.addEventListener('click', doLogin);
+    if (passwordInput) {
+      passwordInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); doLogin(); }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        sb.auth.signOut().then(function () { lock(); });
+      });
+    }
+
+    if (dateInput) dateInput.addEventListener('change', renderAdminDay);
+    if (refreshBtn) refreshBtn.addEventListener('click', renderAdminDay);
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        var dateIso = (dateInput && dateInput.value) ? dateInput.value : todayISO();
+        window.open(buildDailySummaryWhatsAppLink(dateIso, adminDayAppointments), '_blank', 'noopener');
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var dateIso = (dateInput && dateInput.value) ? dateInput.value : todayISO();
+        var text = buildDailySummaryText(dateIso, adminDayAppointments);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            setAdminFeedback('Resumo copiado.', 'success');
+          }, function () {
+            setAdminFeedback('Não foi possível copiar automaticamente.', 'error');
+          });
+        } else {
+          setAdminFeedback('Copiar não é suportado neste navegador.', 'error');
+        }
+      });
+    }
+  }
+
+  function initClientSide() {
+    refreshOccupiedSlots();
+
+    var filter = document.getElementById('filterPhone');
+    var storedPhone = getStoredPhone();
+    if (filter && storedPhone) {
+      filter.value = formatPhoneInput(storedPhone);
+      fetchMyAppointments(storedPhone);
+    } else {
+      renderAppointments();
+    }
+  }
+
   function init() {
     setFooterYear();
     setDateBounds();
@@ -985,9 +1291,12 @@
     populateServiceSelect();
     renderTimeSlots();
     updateSummary();
-    renderAppointments();
     bindEvents();
     initScrollBackgroundAnimation();
+    initAdminPage();
+    if (!isAdminPage()) {
+      initClientSide();
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -997,11 +1306,3 @@
   }
 
 })();
-
-
-
-
-
-
-
-
