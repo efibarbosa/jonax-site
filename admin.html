@@ -61,10 +61,19 @@
           <button type="button" class="btn btn-ghost" id="adminLogoutBtn">Sair</button>
         </div>
 
+        <div class="admin-view-toggle" role="group" aria-label="Período">
+          <button type="button" class="admin-view-btn is-active" id="adminViewDayBtn">Dia</button>
+          <button type="button" class="admin-view-btn" id="adminViewMonthBtn">Mês</button>
+        </div>
+
         <div class="admin-grid">
-          <div class="form-group">
-            <label class="form-label" for="adminDateInput">Data</label>
+          <div class="form-group" id="adminDayField">
+            <label class="form-label" for="adminDateInput">Dia</label>
             <input type="date" id="adminDateInput" class="form-input">
+          </div>
+          <div class="form-group admin-hidden" id="adminMonthField">
+            <label class="form-label" for="adminMonthInput">Mês</label>
+            <input type="month" id="adminMonthInput" class="form-input">
           </div>
           <div class="admin-stat">
             <p class="admin-stat-label">Total de agendamentos</p>

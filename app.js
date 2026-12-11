@@ -75,7 +75,9 @@
   // --------------------------------------------------
   var occupiedSlots = [];        // { date, time, durationMinutes }
   var myAppointments = [];       // appointments for the phone in the filter
-  var adminDayAppointments = []; // appointments loaded on the admin page
+  var adminItems = [];           // appointments loaded on the admin page
+  var adminPeriod = null;        // current admin period (day or month)
+  var adminView = 'day';         // 'day' | 'month'
 
   // --------------------------------------------------
   // UTILITIES
@@ -257,10 +259,15 @@
     return Promise.resolve(sb.rpc('cancelar_agendamento', { p_id: id, telefone: phoneDigits }));
   }
 
-  function adminFetchDay(dateIso) {
+  function adminFetchRange(startIso, endIso) {
     if (!sb) return Promise.resolve([]);
     return Promise.resolve(
-      sb.from('agendamentos').select('*').eq('date', dateIso).order('time', { ascending: true })
+      sb.from('agendamentos')
+        .select('*')
+        .gte('date', startIso)
+        .lte('date', endIso)
+        .order('date', { ascending: true })
+        .order('time', { ascending: true })
     ).then(function (res) {
       if (res.error) throw res.error;
       return (res.data || []).map(rowToAppointment);
@@ -658,8 +665,7 @@
     return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
-  function buildDailySummaryText(dateIso, list) {
-    var label = formatDateShort(dateIso) + ' (' + formatDateLongWithWeekday(dateIso) + ')';
+  function buildSummaryText(label, list, withDate) {
     var total = list.length;
     var lines = [
       'Resumo de agendamentos - ' + label,
@@ -669,7 +675,7 @@
 
     if (total === 0) {
       lines.push('');
-      lines.push('Nenhum agendamento para este dia.');
+      lines.push('Nenhum agendamento para este período.');
       return lines.join('\n');
     }
 
@@ -679,15 +685,15 @@
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
       totalValue += Number(a.price) || 0;
-      lines.push((i + 1) + '. ' + a.time + ' - ' + a.serviceName + ' (' + a.name + ')');
+      lines.push((i + 1) + '. ' + (withDate ? formatDateShort(a.date) + ' ' : '') + a.time + ' - ' + a.serviceName + ' (' + a.name + ')');
     }
     lines.push('');
     lines.push('*Valor estimado:* ' + formatPrice(totalValue));
     return lines.join('\n');
   }
 
-  function buildDailySummaryWhatsAppLink(dateIso, list) {
-    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildDailySummaryText(dateIso, list));
+  function buildSummaryWhatsAppLink(label, list, withDate) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildSummaryText(label, list, withDate));
   }
 
   // --------------------------------------------------
@@ -1124,41 +1130,93 @@
     el.className = 'form-feedback' + (type ? ' is-' + type : '');
   }
 
-  function renderAdminDay() {
+  function getAdminPeriod() {
+    if (adminView === 'month') {
+      var monthInput = document.getElementById('adminMonthInput');
+      var value = (monthInput && monthInput.value) || todayISO().slice(0, 7);
+      var parts = value.split('-');
+      var year = Number(parts[0]);
+      var month = Number(parts[1]);
+      var first = new Date(year, month - 1, 1);
+      var last = new Date(year, month, 0);
+      return {
+        view: 'month',
+        start: toISODate(first),
+        end: toISODate(last),
+        label: MONTHS_LONG[month - 1] + ' de ' + year
+      };
+    }
+
     var dateInput = document.getElementById('adminDateInput');
+    var dateIso = (dateInput && dateInput.value) || todayISO();
+    return {
+      view: 'day',
+      start: dateIso,
+      end: dateIso,
+      label: formatDateShort(dateIso) + ' (' + formatDateLongWithWeekday(dateIso) + ')'
+    };
+  }
+
+  function renderAdminList(items, view) {
+    var listEl = document.getElementById('adminAppointmentsList');
+    if (!listEl) return;
+
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="admin-empty">Nenhum agendamento para este período.</div>';
+      return;
+    }
+
+    var groups = {};
+    for (var i = 0; i < items.length; i++) {
+      var a = items[i];
+      if (!groups[a.date]) groups[a.date] = [];
+      groups[a.date].push(a);
+    }
+
+    var dates = Object.keys(groups).sort();
+    var html = '';
+    for (var d = 0; d < dates.length; d++) {
+      var dateIso = dates[d];
+      html += '<div class="admin-day-group">';
+      if (view === 'month') {
+        html += '<p class="admin-day-title">' + escapeHtml(formatDateLongWithWeekday(dateIso)) + ' · ' + escapeHtml(formatDateShort(dateIso)) + '</p>';
+      }
+      var dayItems = groups[dateIso];
+      for (var j = 0; j < dayItems.length; j++) {
+        var it = dayItems[j];
+        html += '<article class="admin-appt">';
+        html += '  <div class="admin-appt-time">' + escapeHtml(it.time) + '</div>';
+        html += '  <div>';
+        html += '    <p class="admin-appt-name">' + escapeHtml(it.name) + '</p>';
+        html += '    <p class="admin-appt-meta">' + escapeHtml(it.serviceName) + ' · ' + escapeHtml(it.phone || '') + '</p>';
+        html += '  </div>';
+        html += '  <div class="admin-appt-price">' + formatPrice(it.price) + '</div>';
+        html += '</article>';
+      }
+      html += '</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function renderAdmin() {
     var totalEl = document.getElementById('adminTotalCount');
     var revenueEl = document.getElementById('adminRevenue');
     var listEl = document.getElementById('adminAppointmentsList');
-    if (!dateInput || !totalEl || !listEl) return;
+    if (!totalEl || !listEl) return;
 
-    var dateIso = dateInput.value || todayISO();
+    var period = getAdminPeriod();
     setAdminFeedback('Carregando agendamentos...', '');
 
-    adminFetchDay(dateIso).then(function (items) {
-      adminDayAppointments = items;
+    adminFetchRange(period.start, period.end).then(function (items) {
+      adminItems = items;
+      adminPeriod = period;
       totalEl.textContent = String(items.length);
 
       var revenue = 0;
       for (var r = 0; r < items.length; r++) revenue += Number(items[r].price) || 0;
       if (revenueEl) revenueEl.textContent = formatPrice(revenue);
 
-      if (items.length === 0) {
-        listEl.innerHTML = '<div class="admin-empty">Nenhum agendamento para este dia.</div>';
-      } else {
-        var html = '';
-        for (var i = 0; i < items.length; i++) {
-          var a = items[i];
-          html += '<article class="admin-appt">';
-          html += '  <div class="admin-appt-time">' + escapeHtml(a.time) + '</div>';
-          html += '  <div>';
-          html += '    <p class="admin-appt-name">' + escapeHtml(a.name) + '</p>';
-          html += '    <p class="admin-appt-meta">' + escapeHtml(a.serviceName) + ' · ' + escapeHtml(a.phone || '') + '</p>';
-          html += '  </div>';
-          html += '  <div class="admin-appt-price">' + formatPrice(a.price) + '</div>';
-          html += '</article>';
-        }
-        listEl.innerHTML = html;
-      }
+      renderAdminList(items, period.view);
       setAdminFeedback('', '');
     }).catch(function () {
       setAdminFeedback('Não foi possível carregar os agendamentos. Verifique a conexão ou faça login novamente.', 'error');
@@ -1181,20 +1239,24 @@
     var loginBtn = document.getElementById('adminLoginBtn');
     var logoutBtn = document.getElementById('adminLogoutBtn');
     var dateInput = document.getElementById('adminDateInput');
+    var monthInput = document.getElementById('adminMonthInput');
+    var dayBtn = document.getElementById('adminViewDayBtn');
+    var monthBtn = document.getElementById('adminViewMonthBtn');
     var refreshBtn = document.getElementById('adminRefreshBtn');
     var sendBtn = document.getElementById('adminSendSummaryBtn');
     var copyBtn = document.getElementById('adminCopySummaryBtn');
 
     if (dateInput && !dateInput.value) dateInput.value = todayISO();
+    if (monthInput && !monthInput.value) monthInput.value = todayISO().slice(0, 7);
 
     function lock() {
       showAdminPanel(false);
-      adminDayAppointments = [];
+      adminItems = [];
     }
 
     function unlock() {
       showAdminPanel(true);
-      renderAdminDay();
+      renderAdmin();
     }
 
     if (!hasSupabase()) {
@@ -1244,20 +1306,35 @@
       });
     }
 
-    if (dateInput) dateInput.addEventListener('change', renderAdminDay);
-    if (refreshBtn) refreshBtn.addEventListener('click', renderAdminDay);
+    function setAdminView(view) {
+      adminView = view;
+      if (dayBtn) dayBtn.classList.toggle('is-active', view === 'day');
+      if (monthBtn) monthBtn.classList.toggle('is-active', view === 'month');
+      var dayField = document.getElementById('adminDayField');
+      var monthField = document.getElementById('adminMonthField');
+      if (dayField) dayField.classList.toggle('admin-hidden', view !== 'day');
+      if (monthField) monthField.classList.toggle('admin-hidden', view !== 'month');
+      renderAdmin();
+    }
+
+    if (dayBtn) dayBtn.addEventListener('click', function () { setAdminView('day'); });
+    if (monthBtn) monthBtn.addEventListener('click', function () { setAdminView('month'); });
+
+    if (dateInput) dateInput.addEventListener('change', renderAdmin);
+    if (monthInput) monthInput.addEventListener('change', renderAdmin);
+    if (refreshBtn) refreshBtn.addEventListener('click', renderAdmin);
 
     if (sendBtn) {
       sendBtn.addEventListener('click', function () {
-        var dateIso = (dateInput && dateInput.value) ? dateInput.value : todayISO();
-        window.open(buildDailySummaryWhatsAppLink(dateIso, adminDayAppointments), '_blank', 'noopener');
+        var period = adminPeriod || getAdminPeriod();
+        window.open(buildSummaryWhatsAppLink(period.label, adminItems, period.view === 'month'), '_blank', 'noopener');
       });
     }
 
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
-        var dateIso = (dateInput && dateInput.value) ? dateInput.value : todayISO();
-        var text = buildDailySummaryText(dateIso, adminDayAppointments);
+        var period = adminPeriod || getAdminPeriod();
+        var text = buildSummaryText(period.label, adminItems, period.view === 'month');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             setAdminFeedback('Resumo copiado.', 'success');
