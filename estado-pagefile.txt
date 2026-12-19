@@ -1,0 +1,26 @@
+﻿Admin: True
+D: ja nao existia
+Registro PagingFiles ajustado
+--- Estado apos ajuste ---
+
+Name            InitialSize MaximumSize
+----            ----------- -----------
+C:\pagefile.sys           0           0
+
+
+
+
+
+AutomaticManagedPagefile : False
+
+
+
+
+
+
+PagingFiles       : {C:\pagefile.sys 0 0}
+ExistingPageFiles : {\??\C:\pagefile.sys, \??\D:\pagefile.sys}
+
+
+
+

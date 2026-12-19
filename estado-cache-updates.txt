@@ -1,0 +1,30 @@
+﻿Inicio: 12/17/2026 20:32:27
+Admin: True
+Update pendente de reinicializacao: False
+Livre C: antes (GB): 24.27
+Download antes (GB): 13.01
+wuauserv parado
+bits parado
+FALHOU: C:\Windows\SoftwareDistribution\Download\3d006ae6ae9ebf779c111c0161c7a9bf - Não foi possível localizar uma parte do caminho 'activesyncprovider.dll'.
+FALHOU: C:\Windows\SoftwareDistribution\Download\92c9ca1cd455fafd927bfe64d799366d - Não foi possível localizar uma parte do caminho 'ShieldSquare44x44Logo.scale-100_contrast-black.png'.
+Itens removidos: 22 | Falhas: 2
+bits iniciado
+wuauserv iniciado
+Download depois (GB): 11.3
+Livre C: depois (GB): 26.32
+Fim: 12/17/2026 20:35:30
+--- Tentativa 2 (robocopy) 12/17/2026 20:35:46 ---
+Admin: True
+Livre C: antes (GB): 26.26
+wuauserv parado
+bits parado
+robocopy espelho: 3d006ae6ae9ebf779c111c0161c7a9bf codigo=2
+removido: 3d006ae6ae9ebf779c111c0161c7a9bf
+robocopy espelho: 92c9ca1cd455fafd927bfe64d799366d codigo=2
+removido: 92c9ca1cd455fafd927bfe64d799366d
+robocopy espelho: SharedFileCache codigo=0
+removido: SharedFileCache
+bits iniciado
+wuauserv iniciado
+Restante no Download: 1 itens
+Livre C: depois (GB): 34.14

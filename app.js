@@ -59,6 +59,14 @@
       duration: 45,
       price: 45,
       icon: 'drop'
+    },
+    {
+      id: 'corte-nevou',
+      name: 'Corte + Nevou',
+      description: 'Corte com descoloração platinada (efeito nevou) para um visual claro, moderno e marcante.',
+      duration: 60,
+      price: 85,
+      icon: 'snow'
     }
   ];
 
@@ -332,7 +340,8 @@
       beard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12c0 4.4-3.6 8-8 8s-8-3.6-8-8"/><path d="M4 12c0-1 .5-2 1.5-2.5S8 9 9 10c.5.5 1.5 1 3 1s2.5-.5 3-1c1-1 2.5-1 3.5-.5S20 11 20 12"/><path d="M8 14c.5 1.5 2 2.5 4 2.5s3.5-1 4-2.5"/></svg>',
       combo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 4.8L18.5 8l-3.9 3.7 1 5.3-3.6-2.2L8.4 17l1-5.3L5.5 8l4.7-1.2L12 2z"/><path d="M7 20h10"/></svg>',
       brow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5"/><path d="M2 12s3.5 5 10 5 10-5 10-5"/><circle cx="12" cy="12" r="2.5"/></svg>',
-      drop: '<img src="gota.png" alt="" class="service-icon-img" width="38" height="38">'
+      drop: '<img src="gota.png" alt="" class="service-icon-img" width="38" height="38">',
+      snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/><path d="M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2"/></svg>'
     };
     return icons[name] || icons.scissors;
   }
