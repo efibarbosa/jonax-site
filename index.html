@@ -27,6 +27,7 @@
       <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
         <a href="#servicos">Serviços</a>
         <a href="#agendar">Agendar</a>
+        <a href="#fidelidade">Fidelidade</a>
         <a href="#meus-agendamentos" id="navMeusAgendamentos">Meus horários</a>
         <a href="#contato" class="nav-cta">Contato</a>
       </nav>
@@ -239,6 +240,73 @@
     </div>
   </section>
 
+  <!-- Loyalty card -->
+  <section class="section section-fidelidade" id="fidelidade">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Cartão fidelidade</p>
+        <h2 class="section-title">Junte carimbos, <span class="title-accent">corte grátis.</span></h2>
+        <p class="section-lead">A cada corte, o barbeiro carimba seu cartão. Junte 4 carimbos e o 5º corte é grátis. E a gente te avisa quando o disfarce começar a crescer — cerca de 7 dias depois do corte.</p>
+      </div>
+
+      <div class="fid-due-banner is-hidden" id="fidDueBanner" role="alert"></div>
+
+      <div class="fid-layout">
+        <div class="fid-card-col">
+          <div class="fid-card" aria-label="Seu cartão fidelidade Jonax">
+            <div class="fid-card-top">
+              <span class="fid-brand">
+                <img src="navalhete.png" alt="" class="brand-logo" width="30" height="30">
+                <span>Jonax</span>
+              </span>
+              <span class="fid-card-label">Fidelidade</span>
+            </div>
+            <p class="fid-client-name" id="fidClientName">Cliente Jonax</p>
+            <p class="fid-card-phone" id="fidCardPhone">—</p>
+            <div class="fid-stamps" id="fidStamps" aria-label="Carimbos do cartão"></div>
+            <p class="fid-reward-text" id="fidRewardText">Junte 4 carimbos e ganhe o 5º corte grátis.</p>
+            <p class="fid-count-text" id="fidCountText">Digite seu WhatsApp para ver seus carimbos.</p>
+          </div>
+
+          <div class="fid-phone-form">
+            <label class="form-label" for="fidPhoneInput">Seu WhatsApp</label>
+            <div class="fid-phone-row">
+              <input type="tel" id="fidPhoneInput" class="form-input" placeholder="(11) 99999-9999" autocomplete="tel" maxlength="20">
+              <button type="button" class="btn btn-primary" id="fidViewBtn">Ver meu cartão</button>
+            </div>
+            <p class="form-feedback" id="fidClientFeedback" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="fid-reminder-col" id="fidReminder">
+          <span class="fid-pill is-none" id="fidReminderPill">Sem data ainda</span>
+          <h3 class="fid-reminder-title" id="fidReminderTitle">Quando foi seu último corte?</h3>
+          <p class="fid-reminder-text" id="fidReminderText">Informe a data e a gente calcula o dia ideal para alinhar o disfarce.</p>
+
+          <div class="fid-fade-wrap is-hidden" id="fidFadeWrap" aria-hidden="true">
+            <div class="fid-fade-track"><div class="fid-fade-progress" id="fidFadeProgress"></div></div>
+            <div class="fid-fade-labels"><span>Disfarce na régua</span><span>Começando a crescer</span><span>Hora de voltar</span></div>
+          </div>
+
+          <div class="fid-manual-form" id="fidManualForm">
+            <label class="form-label" for="fidLastCutDate">Meu último corte foi em</label>
+            <div class="fid-phone-row">
+              <input type="date" id="fidLastCutDate" class="form-input">
+              <button type="button" class="btn btn-ghost" id="fidManualBtn">Calcular lembrete</button>
+            </div>
+          </div>
+
+          <div class="fid-reminder-actions">
+            <a class="btn btn-primary" href="#agendar">Agendar retorno</a>
+            <button type="button" class="btn btn-ghost" id="fidNotifyBtn">Ativar aviso neste navegador</button>
+            <button type="button" class="btn btn-ghost" id="fidIcsBtn">Lembrar no celular (calendário)</button>
+          </div>
+          <p class="fid-note">O aviso do navegador aparece quando você abrir o site. Para ser lembrado mesmo com o site fechado: importe o lembrete de calendário acima e/ou aguarde o WhatsApp da barbearia chamando você perto dos 7 dias.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Contact / Footer info -->
   <section class="section section-contact" id="contato">
     <div class="container contact-layout">
@@ -360,6 +428,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script src="fidelidade.js"></script>
 </body>
 </html>
 

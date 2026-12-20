@@ -22,6 +22,7 @@
       </a>
       <nav class="main-nav" aria-label="Navegação admin">
         <a href="index.html#inicio">Site</a>
+        <a href="index.html#fidelidade">Cartão do cliente</a>
         <a href="index.html#meus-agendamentos">Agendamentos</a>
       </nav>
     </div>
@@ -97,11 +98,61 @@
           <h4 class="admin-subtitle">Agendamentos do dia</h4>
           <div id="adminAppointmentsList" class="admin-list"></div>
         </div>
+
+        <div class="admin-subsection" id="fidAdminCard">
+          <h4 class="admin-subtitle">Cartão fidelidade — carimbar e lembrar</h4>
+          <p class="admin-muted">Carimbe a cada corte pago (4 carimbos liberam o 5º grátis). No dia do corte grátis, carimbe como “grátis” para recomeçar o ciclo. Rode <strong>fidelidade-setup.sql</strong> no Supabase para o cliente ver no celular dele.</p>
+
+          <div class="admin-grid">
+            <div class="form-group">
+              <label class="form-label" for="fidAdminName">Nome do cliente</label>
+              <input type="text" id="fidAdminName" class="form-input" placeholder="Nome do cliente" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fidAdminPhone">WhatsApp (com DDD)</label>
+              <input type="tel" id="fidAdminPhone" class="form-input" placeholder="(11) 99999-9999" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fidAdminDate">Data do corte</label>
+              <input type="date" id="fidAdminDate" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fidAdminKind">Tipo de carimbo</label>
+              <div class="select-wrap">
+                <select id="fidAdminKind" class="form-input">
+                  <option value="pago">Corte pago (1 carimbo)</option>
+                  <option value="gratis">Corte grátis (prêmio)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-actions">
+            <button type="button" class="btn btn-primary" id="fidAdminStampBtn">Carimbar corte</button>
+            <button type="button" class="btn btn-ghost" id="fidAdminRefreshBtn">Atualizar clientes</button>
+          </div>
+          <p class="form-feedback" id="fidAdminFeedback" role="status" aria-live="polite"></p>
+
+          <div class="admin-subsection">
+            <h5 class="admin-subtitle fid-due-subtitle">Precisam de lembrete (7 dias)</h5>
+            <div id="fidDueList" class="admin-list">
+              <div class="admin-empty">Carregando clientes...</div>
+            </div>
+          </div>
+
+          <div class="admin-subsection">
+            <h5 class="admin-subtitle fid-due-subtitle">Carimbos recentes</h5>
+            <div id="fidRecentStamps">
+              <div class="admin-empty">Carregando carimbos...</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script src="fidelidade.js"></script>
 </body>
 </html>

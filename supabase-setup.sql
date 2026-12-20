@@ -99,3 +99,38 @@ grant execute on function public.cancelar_agendamento(uuid, text) to anon;
 
 -- 6) Refresh the API schema cache so the new functions show up immediately
 notify pgrst, 'reload schema';
+
+-- ============================================================
+-- 7) Cartão Fidelidade (também está em fidelidade-setup.sql;
+--    rode um dos dois — é idempotente)
+-- ============================================================
+create table if not exists public.fidelidade_carimbos (
+  id uuid primary key default gen_random_uuid(),
+  phone text not null,
+  name text not null,
+  visit_date date not null,
+  kind text not null default 'pago' check (kind in ('pago', 'gratis')),
+  created_at timestamptz not null default now()
+);
+alter table public.fidelidade_carimbos add column if not exists phone text;
+alter table public.fidelidade_carimbos add column if not exists name text;
+alter table public.fidelidade_carimbos add column if not exists visit_date date;
+alter table public.fidelidade_carimbos add column if not exists kind text not null default 'pago';
+alter table public.fidelidade_carimbos add column if not exists created_at timestamptz default now();
+create index if not exists fidelidade_phone_idx on public.fidelidade_carimbos (phone);
+create index if not exists fidelidade_visit_date_idx on public.fidelidade_carimbos (visit_date);
+grant select, insert, update, delete on public.fidelidade_carimbos to authenticated;
+alter table public.fidelidade_carimbos enable row level security;
+drop policy if exists "admin_all_fidelidade" on public.fidelidade_carimbos;
+create policy "admin_all_fidelidade" on public.fidelidade_carimbos
+  for all to authenticated using (true) with check (true);
+create or replace function public.minhas_visitas(telefone text)
+returns setof public.fidelidade_carimbos
+language sql security definer set search_path = public stable
+as $$
+  select * from public.fidelidade_carimbos
+  where regexp_replace(phone, '\D', '', 'g') = regexp_replace(telefone, '\D', '', 'g')
+  order by visit_date, created_at;
+$$;
+grant execute on function public.minhas_visitas(text) to anon;
+notify pgrst, 'reload schema';

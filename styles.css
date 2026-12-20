@@ -2115,3 +2115,141 @@ body.is-scrolling .services-glow {
   font-weight: 700;
   font-size: 15px;
 }
+/* ===========================================
+   CARTÃO FIDELIDADE
+   =========================================== */
+.section-fidelidade {
+  background: linear-gradient(180deg, #00003D 0%, #00276C 100%);
+  border-top: 1px solid var(--line);
+}
+.fid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.fid-card {
+  background: linear-gradient(135deg, #014BA0 0%, #00276C 55%, #00003D 100%);
+  border: 1px solid rgba(150, 179, 255, 0.45);
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+.fid-card::after {
+  content: "";
+  position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  right: -90px; top: -110px;
+  background: radial-gradient(circle, rgba(150,179,255,0.35), rgba(150,179,255,0) 70%);
+  pointer-events: none;
+}
+.fid-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  position: relative; z-index: 1;
+}
+.fid-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 24px; font-weight: 700; color: #F4F7FF; }
+.fid-card-label { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #96B3FF; }
+.fid-client-name { font-family: var(--serif); font-size: 28px; font-weight: 700; color: #F4F7FF; line-height: 1.15; position: relative; z-index: 1; }
+.fid-card-phone { color: #B7C9F2; font-size: 15px; margin-bottom: 22px; position: relative; z-index: 1; }
+.fid-stamps { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; position: relative; z-index: 1; }
+.fid-stamp-slot {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  border: 2px dashed rgba(150, 179, 255, 0.55);
+  color: rgba(150, 179, 255, 0.4);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(0, 0, 61, 0.35);
+  flex-shrink: 0;
+}
+.fid-stamp-slot svg { width: 24px; height: 24px; }
+.fid-stamp-slot.is-filled {
+  border-style: solid;
+  border-color: #96B3FF;
+  color: #FFFFFF;
+  background: rgba(91, 125, 207, 0.65);
+  box-shadow: 0 0 0 3px rgba(150,179,255,0.18);
+}
+.fid-stamp-gift { position: relative; }
+.fid-stamp-gift.is-ready {
+  border-style: solid;
+  border-color: #FFD166;
+  color: #FFD166;
+  background: rgba(120, 90, 10, 0.35);
+}
+.fid-gift-label { font-size: 8px; font-weight: 700; letter-spacing: 0.08em; margin-top: 1px; }
+.fid-reward-text { font-weight: 700; color: #F4F7FF; font-size: 16px; position: relative; z-index: 1; }
+.fid-count-text { color: #B7C9F2; font-size: 14px; margin-top: 4px; position: relative; z-index: 1; }
+.fid-phone-form { margin-top: 20px; }
+.fid-phone-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.fid-phone-row .form-input { flex: 1 1 200px; }
+.fid-reminder-col {
+  background: #00276C;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px 26px;
+}
+.fid-hidden, .fid-reminder-col .is-hidden, .fid-due-banner.is-hidden { display: none !important; }
+.fid-pill {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(150,179,255,0.15);
+  color: #96B3FF;
+  border: 1px solid rgba(150,179,255,0.35);
+  margin-bottom: 14px;
+}
+.fid-pill.is-ok { background: rgba(123,198,123,0.15); color: #9BE7A8; border-color: rgba(123,198,123,0.4); }
+.fid-pill.is-soon { background: rgba(255,209,102,0.15); color: #FFD166; border-color: rgba(255,209,102,0.45); }
+.fid-pill.is-due { background: rgba(255,107,122,0.18); color: #FFB3B8; border-color: rgba(255,107,122,0.5); }
+.fid-reminder-title { font-family: var(--serif); font-size: 28px; color: #F4F7FF; line-height: 1.2; margin-bottom: 10px; }
+.fid-reminder-text { color: #D7E2FF; font-size: 16px; line-height: 1.7; margin-bottom: 20px; }
+.fid-fade-wrap { margin-bottom: 22px; }
+.fid-fade-track { height: 10px; border-radius: 999px; background: rgba(0,0,61,0.55); border: 1px solid rgba(150,179,255,0.25); overflow: hidden; }
+.fid-fade-progress { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #5B7DCF, #96B3FF, #FFD166, #FF6B7A); transition: width 0.6s ease; }
+.fid-fade-labels { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: #B7C9F2; margin-top: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.fid-manual-form { margin-bottom: 20px; }
+.fid-reminder-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.fid-reminder-actions .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fid-note { font-size: 13px; color: #B7C9F2; line-height: 1.65; margin-top: 16px; }
+.fid-due-banner {
+  background: rgba(255, 107, 122, 0.14);
+  border: 1px solid rgba(255, 107, 122, 0.55);
+  color: #FFD7DB;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 26px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .fid-layout { grid-template-columns: 1fr; }
+}
+/* Admin fidelidade */
+.fid-due-subtitle { margin-top: 0; }
+.fid-admin-summary { color: #F4F7FF; font-weight: 700; margin-bottom: 12px; }
+.fid-due-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 16px; border-radius: 12px;
+  background: rgba(0,0,61,0.28); border: 1px solid rgba(150,179,255,0.18);
+}
+.fid-due-name { color: #F4F7FF; font-weight: 700; }
+.fid-due-meta { color: #B7C9F2; font-size: 14px; margin-top: 2px; }
+.fid-due-wa { text-decoration: none; }
+.fid-recent-list { list-style: none; display: grid; gap: 8px; }
+.fid-recent-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(0,0,61,0.22); border: 1px solid rgba(150,179,255,0.14);
+  color: #D7E2FF; font-size: 14px;
+}
+.fid-remove-btn { color: #FFB3B8; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 6px; white-space: nowrap; }
+#fidAdminFeedback { margin-top: 12px; }
